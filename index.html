@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha Rotina</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ec7fa6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#fff5f8;--card:#fff;--tx:#4a3a45;--mut:#9a8693;--ac:#ec7fa6;--on:#fff;--ac2:#fde4ee;--bd:#f6d9e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241a21;--card:#2f222b;--tx:#f7e8ef;--mut:#b9a0ad;--ac:#f29bbb;--on:#3a1a28;--ac2:#40283a;--bd:#4a3340;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#241a21;--card:#2f222b;--tx:#f7e8ef;--mut:#b9a0ad;--ac:#f29bbb;--on:#3a1a28;--ac2:#40283a;--bd:#4a3340;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 12px 90px}
+h1{font-size:20px;margin:6px 0 10px}
+h2{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(236,127,166,.14)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.mut{color:var(--mut);font-size:13px}
+input,select,textarea{font:inherit;resize:vertical;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:9px 12px;min-width:0;flex:1}
+button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:9px 14px;cursor:pointer}
+button.on,.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.pri{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--bd);font-size:14px}
+.li button{padding:2px 9px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;border:0;background:none;font-size:12px;padding:8px 2px;border-radius:999px}
+.nav button.on{background:var(--ac2);color:var(--ac);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{background:var(--ac2);border-radius:18px;padding:12px}
+.st b{display:block;font-size:20px}
+.bar{height:10px;border-radius:5px;background:var(--ac);margin-top:3px}
+.dt{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal small{color:var(--mut);font-weight:600}.cd{padding:8px 0;border-radius:14px;position:relative;font-size:14px}.cd.td{border-color:var(--ac)}.cd i{position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ac)}.cd.on i{background:var(--on)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="nav" id="nav"></nav>
+<script>
+const K='rotina-v1';
+let S={days:{},gastos:[],filmes:[],copo:250,sal:{},ev:{}};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let date=iso(new Date()),tab='hoje',ft='Todos',ad=iso(new Date()),am=ad.slice(0,7),bk='',bkm='';
+const day=()=>S.days[date]||(S.days[date]={sono:'',qual:0,agua:0,ref:{},hig:{},ex:[],est:[]});
+const $=s=>document.querySelector(s);
+const MEALS=['Café da manhã','Almoço','Jantar','Lanche'],ML=['Não registrei','Saudável','Normal','Pesado'];
+const HIG=['Banho','Escovar de manhã','Escovar à noite','Fio dental'];
+const CAT=['Alimentação','Transporte','Casa','Saúde','Estudos','Lazer','Outros','Investimento'];const BK={Alimentação:0,Transporte:0,Casa:0,Saúde:0,Estudos:0,Lazer:1,Outros:1,Investimento:2};const BN=[['Necessidades','🏠','contas e rotina',.5],['Desejos','🎀','para mim',.3],['Investir','🌱','futuro',.2]];
+const GEN=['Ação','Comédia','Drama','Terror','Ficção científica','Romance','Animação','Documentário','Suspense','Fantasia','Biografia','Autoajuda','Outro'];
+const brl=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
+const opt=a=>a.map(x=>`<option>${x}</option>`).join('');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{const [y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const avg=a=>a.length?sum(a,x=>x)/a.length:0;
+function week(){const a=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);a.push(iso(d))}return a}
+
+function lista(k,titulo,ph){
+  const d=day();
+  return `<div class="card"><h2>${titulo}</h2>
+  <div class="row"><input id="t-${k}" placeholder="${ph}"><input id="m-${k}" type="number" min="1" placeholder="Minutos" style="max-width:100px"><button class="pri" data-a="add" data-v="${k}">+</button></div>
+  ${d[k].map((x,i)=>`<div class="li"><span>${esc(x.t)} · ${x.m} min</span><button data-a="del" data-v="${k}:${i}">×</button></div>`).join('')}
+  <div class="mut" style="margin-top:6px">Total: ${sum(d[k],x=>x.m)} min</div></div>`;
+}
+
+function hoje(){
+  const d=day();
+  return `<div class="dt"><button data-a="nav" data-v="-1">‹</button><b>${date==iso(new Date())?'Hoje · ':''}${fmt(date)}</b><button data-a="nav" data-v="1">›</button></div>
+  ${(S.ev[date]||[]).length?`<div class="card"><h2>📅 Compromissos</h2>${[...S.ev[date]].sort((a,b)=>(a.h||'99').localeCompare(b.h||'99')).map(e=>`<div class="li"><span>${e.h?'<b>'+e.h+'</b> · ':''}${esc(e.t)}</span></div>`).join('')}</div>`:''}<div class="card"><h2>🌙 Sono</h2>
+  <div class="row"><input id="sono" type="number" step="0.5" min="0" max="24" placeholder="Horas dormidas" value="${d.sono}"></div>
+  <div class="row"><span class="mut">Qualidade:</span>${[1,2,3,4,5].map(n=>`<button class="${d.qual==n?'on':''}" data-a="qual" data-v="${n}">${n}</button>`).join('')}</div></div>
+  <div class="card"><h2>🍓 Alimentação</h2>
+  ${MEALS.map((m,i)=>`<div class="li"><span>${m}</span><button class="${d.ref[i]?'on':''}" data-a="ref" data-v="${i}">${ML[d.ref[i]||0]}</button></div>`).join('')}
+  <div class="row"><span>💧 <b>${d.agua}</b> copos · ${d.agua*S.copo} ml</span><button data-a="agua" data-v="-1">−</button><button class="pri" data-a="agua" data-v="1">+</button></div><div class="row"><span class="mut">Cada copo tem</span><input id="copo" type="number" min="50" step="50" value="${S.copo}" style="max-width:90px"><span class="mut">ml</span></div></div>
+  <div class="card"><h2>🫧 Higiene</h2><div class="row">${HIG.map((h,i)=>`<button class="${d.hig[i]?'on':''}" data-a="hig" data-v="${i}">${h}</button>`).join('')}</div></div>
+  ${lista('ex','💪 Atividade física','Ex.: caminhada, musculação')}
+  ${lista('est','📚 Estudos','Ex.: inglês, matemática')}`;
+}
+
+function gastos(){
+  const mes=iso(new Date()).slice(0,7),mg=S.gastos.map((g,i)=>({...g,i})).filter(g=>g.d.startsWith(mes));
+  const por=CAT.map(c=>[c,sum(mg.filter(g=>g.c==c),g=>g.v)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const max=por.length?por[0][1]:1,sal=+S.sal[mes]||0,gb=[0,1,2].map(b=>sum(mg.filter(g=>BK[g.c]==b),g=>g.v));
+  const meta=BN.map(([n,e,s,p],b)=>{const lim=sal*p,u=gb[b],over=u>lim,pc=lim?Math.min(u/lim*100,100):0,bad=over&&b!=2;const tx=b==2?(u>=lim?'meta batida 🎉':'faltam '+brl(lim-u)):(over?'passou '+brl(u-lim):'sobram '+brl(lim-u));return `<div style="margin-top:12px"><div class="row" style="justify-content:space-between;margin:0"><span>${e} <b>${n}</b> <span class="mut">${p*100}% · ${s}</span></span><b>${brl(lim)}</b></div><div class="bar" style="width:${pc}%${bad?';background:#e0556b':''}"></div><div class="mut">${b==2?'Investido':'Gasto'} ${brl(u)} · ${tx}</div></div>`}).join('');
+  return `<div class="card"><h2>💗 Salário de ${mes.slice(5)}/${mes.slice(0,4)}</h2><div class="row"><input id="sal" type="number" step="0.01" min="0" placeholder="Quanto você recebeu (R$)" value="${sal||''}"></div>${sal?meta:'<div class="mut" style="margin-top:8px">Informe seu salário do mês para dividir em 50% necessidades, 30% desejos e 20% investir.</div>'}</div>
+  <div class="card"><h2>🌸 Novo gasto</h2>
+  <div class="row"><input id="g-v" type="number" step="0.01" min="0" placeholder="Valor (R$)"><select id="g-c">${opt(CAT)}</select></div>
+  <div class="row"><input id="g-n" placeholder="Descrição (opcional)"><button class="pri" data-a="add" data-v="gasto">Adicionar</button></div></div>
+  <div class="card"><h2>💰 Este mês: ${brl(sum(mg,g=>g.v))}</h2>
+  ${por.map(([c,v])=>`<div style="margin-top:8px"><div class="row" style="justify-content:space-between;margin:0"><span>${c}</span><span>${brl(v)}</span></div><div class="bar" style="width:${v/max*100}%"></div></div>`).join('')||'<div class="mut">Nenhum gasto neste mês.</div>'}</div>
+  <div class="card"><h2>Últimos lançamentos</h2>
+  ${mg.slice(-15).reverse().map(g=>`<div class="li"><span>${fmt(g.d).slice(0,5)} · ${g.c}${g.n?' · '+esc(g.n):''}<br><b>${brl(g.v)}</b></span><button data-a="del" data-v="gastos:${g.i}">×</button></div>`).join('')||'<div class="mut">Vazio.</div>'}</div>`;
+}
+
+function filmes(){
+  const TP=['Filme','Série','Livro'],TE={Filme:'🎬',Série:'📺',Livro:'📚'},L=S.filmes.map((x,i)=>({...x,i,k:x.k||'Filme'})).filter(x=>ft=='Todos'||x.k==ft),por=GEN.map(g=>{const f=L.filter(x=>x.g==g);return[g,avg(f.map(x=>x.n)),f.length]}).filter(x=>x[2]).sort((a,b)=>b[1]-a[1]);
+  return `<div class="card"><h2>🎬 Filmes, séries e livros</h2>
+  <div class="row"><select id="f-k" style="max-width:110px">${opt(TP)}</select><input id="f-t" placeholder="Título"></div>
+  <div class="row"><select id="f-g">${opt(GEN)}</select><select id="f-n" style="max-width:110px">${[5,4,3,2,1].map(n=>`<option value="${n}">Nota ${n}</option>`).join('')}</select></div><div class="row"><textarea id="f-f" rows="2" placeholder="Seu feedback: o que você achou?"></textarea><button class="pri" data-a="add" data-v="filme">+</button></div></div>
+  <div class="row" style="margin:0 0 10px">${['Todos',...TP].map(k=>`<button class="${ft==k?'on':''}" data-a="ft" data-v="${k}">${k=='Todos'?k:TE[k]+' '+k}</button>`).join('')}</div><div class="card"><h2>💖 Seus gostos</h2>
+  ${por.map(([g,m,c])=>`<div style="margin-top:8px"><div class="row" style="justify-content:space-between;margin:0"><span>${g} <span class="mut">(${c})</span></span><span>${m.toFixed(1)}</span></div><div class="bar" style="width:${m/5*100}%"></div></div>`).join('')||'<div class="mut">Registre filmes para ver seus gêneros favoritos.</div>'}</div>
+  <div class="card"><h2>Histórico</h2>
+  ${L.slice().reverse().slice(0,30).map(f=>`<div class="li" style="align-items:flex-start"><span>${TE[f.k]} <b>${esc(f.t)}</b> · ${f.g} · ⭐ ${f.n}/5${f.f?`<br><span class="mut" style="white-space:pre-wrap">${esc(f.f)}</span>`:''}</span><button data-a="del" data-v="filmes:${f.i}">×</button></div>`).join('')||'<div class="mut">Vazio.</div>'}</div>`;
+}
+
+function resumo(){
+  const w=week(),D=w.map(x=>S.days[x]).filter(Boolean);
+  const sono=D.filter(d=>+d.sono>0),ref=D.flatMap(d=>Object.values(d.ref).filter(Boolean));
+  const gs=S.gastos.filter(g=>w.includes(g.d));
+  const st=(t,v)=>`<div class="st"><span class="mut">${t}</span><b>${v}</b></div>`;
+  return `<h1>✨ Últimos 7 dias</h1><div class="grid">
+  ${st('Sono médio',sono.length?avg(sono.map(d=>+d.sono)).toFixed(1)+' h':'—')}
+  ${st('Água por dia',D.length?Math.round(avg(D.map(d=>d.agua))*S.copo)+' ml':'—')}
+  ${st('Refeições saudáveis',ref.length?Math.round(ref.filter(x=>x==1).length/ref.length*100)+'%':'—')}
+  ${st('Higiene completa',D.length?Math.round(sum(D,d=>Object.values(d.hig).filter(Boolean).length)/(D.length*4)*100)+'%':'—')}
+  ${st('Dias com exercício',D.filter(d=>d.ex.length).length+' de 7')}
+  ${st('Minutos de exercício',sum(D,d=>sum(d.ex,x=>x.m)))}
+  ${st('Minutos de estudo',sum(D,d=>sum(d.est,x=>x.m)))}
+  ${st('Gastos',brl(sum(gs.filter(g=>g.c!='Investimento'),g=>g.v)))}
+  </div><div class="card"><h2>💾 Backup dos seus dados</h2><div class="mut">Gere o texto, copie e cole no outro app para restaurar tudo.</div><div class="row"><button class="pri" data-a="bkg">Gerar backup</button><button data-a="bkc">Copiar</button><button data-a="bkl">Restaurar</button></div><textarea id="bk-t" rows="3" style="width:100%;margin-top:8px" placeholder="Cole aqui o backup para restaurar">${esc(bk)}</textarea><div class="mut" id="bk-m">${bkm}</div></div><p class="mut">Os dados ficam salvos só neste aparelho. Registre um pouco por dia para o resumo ficar mais fiel.</p>`;
+}
+
+function agenda(){
+  const [y,m]=am.split('-').map(Number),first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),hj=iso(new Date());
+  const NM=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  let c='';for(let i=0;i<first;i++)c+='<span></span>';
+  for(let d=1;d<=n;d++){const k=`${am}-${String(d).padStart(2,'0')}`,has=(S.ev[k]||[]).length;c+=`<button class="cd ${k==ad?'on':''} ${k==hj?'td':''}" data-a="pick" data-v="${k}">${d}${has?'<i></i>':''}</button>`}
+  const ev=(S.ev[ad]||[]).map((e,i)=>({...e,i})).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
+  return `<div class="card"><div class="dt" style="margin:0 0 8px"><button data-a="mes" data-v="-1">‹</button><b>${NM[m-1]} ${y}</b><button data-a="mes" data-v="1">›</button></div><div class="cal">${['D','S','T','Q','Q','S','S'].map(x=>`<small>${x}</small>`).join('')}${c}</div></div>
+  <div class="card"><h2>📅 ${fmt(ad)}</h2><div class="row"><input id="e-h" type="time" style="max-width:120px"><input id="e-t" placeholder="Compromisso"><button class="pri" data-a="add" data-v="evento">+</button></div>
+  ${ev.map(e=>`<div class="li"><span>${e.h?'<b>'+e.h+'</b> · ':''}${esc(e.t)}</span><button data-a="del" data-v="ev:${e.i}">×</button></div>`).join('')||'<div class="mut" style="margin-top:8px">Nada marcado neste dia.</div>'}</div>`;
+}
+
+function render(){
+  $('#app').innerHTML={hoje,gastos,filmes,resumo,agenda}[tab]();
+  $('#nav').innerHTML=[['hoje','🌷 Hoje'],['gastos','💰 Gastos'],['filmes','📚 Cultura'],['resumo','📊 Resumo'],['agenda','📅 Agenda']].map(([k,l])=>`<button class="${tab==k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('');
+}
+
+document.addEventListener('change',e=>{if(e.target.id=='sono'){day().sono=e.target.value;save()}if(e.target.id=='copo'){S.copo=Math.max(50,+e.target.value||250);save();render()}if(e.target.id=='sal'){S.sal[iso(new Date()).slice(0,7)]=Math.max(0,+e.target.value||0);save();render()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,v=b.dataset.v,d=day(),val=id=>($('#'+id)||{}).value||'';
+  if(a=='tab')tab=v;
+  else if(a=='nav'){const x=new Date(date+'T12:00');x.setDate(x.getDate()+ +v);date=iso(x)}
+  else if(a=='qual')d.qual=d.qual==v?0:+v;
+  else if(a=='agua')d.agua=Math.max(0,d.agua+ +v);
+  else if(a=='ref')d.ref[v]=((d.ref[v]||0)+1)%4;
+  else if(a=='hig')d.hig[v]=!d.hig[v];
+  else if(a=='ft')ft=v;
+  else if(a=='bkg'){bk=JSON.stringify(S);bkm='Backup gerado. Toque em Copiar.'}
+  else if(a=='bkc'){const t=$('#bk-t');if(t&&t.value){t.select();try{navigator.clipboard.writeText(t.value)}catch(_){try{document.execCommand('copy')}catch(__){}}$('#bk-m').textContent='Copiado! Cole no outro app e toque em Restaurar.'}else $('#bk-m').textContent='Gere o backup primeiro.';return}
+  else if(a=='bkl'){try{const o=JSON.parse(($('#bk-t')||{}).value||'');if(o&&o.days){S=Object.assign({days:{},gastos:[],filmes:[],copo:250,sal:{},ev:{}},o);bk='';bkm='Backup restaurado ✅'}else bkm='Texto de backup inválido.'}catch(_){bkm='Texto de backup inválido.'}}
+  else if(a=='pick')ad=v;
+  else if(a=='mes'){const [y,m]=am.split('-').map(Number);am=iso(new Date(y,m-1+ +v,1)).slice(0,7)}
+  else if(a=='add'){
+    if(v=='ex'||v=='est'){const t=val('t-'+v).trim(),m=+val('m-'+v);if(t&&m>0)d[v].push({t,m})}
+    else if(v=='gasto'){const x=+val('g-v');if(x>0)S.gastos.push({d:iso(new Date()),v:x,c:val('g-c'),n:val('g-n').trim()})}
+    else if(v=='evento'){const t=val('e-t').trim();if(t)(S.ev[ad]=S.ev[ad]||[]).push({h:val('e-h'),t})}
+    else if(v=='filme'){const t=val('f-t').trim();if(t)S.filmes.push({k:val('f-k'),t,g:val('f-g'),n:+val('f-n'),f:val('f-f').trim()})}
+  }
+  else if(a=='del'&&v.startsWith('ev:'))S.ev[ad].splice(+v.slice(3),1);
+  else if(a=='del'){const [k,i]=v.split(':');(k=='ex'||k=='est'?d[k]:S[k]).splice(+i,1)}
+  save();render();
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
